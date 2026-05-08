@@ -16,6 +16,8 @@ use App\Http\Controllers\Admin;
 Route::get('/', [WelcomeController::class, 'index'])->name('welcome');
 Route::get('/explore', [ItemController::class, 'explore'])->name('explore');
 Route::get('/items/{item}', [ItemController::class, 'show'])->name('items.show');
+Route::get('/cara-kerja', fn() => view('cara-kerja'))->name('cara-kerja');
+Route::get('/tentang', fn() => view('tentang'))->name('tentang');
 
 // ── Auth (guest only) ─────────────────────────────────────────────────────────
 Route::middleware('guest')->group(function () {
