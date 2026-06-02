@@ -19,6 +19,9 @@ use App\Http\Controllers\Api\ProfileController;
 */
 
 // ── PUBLIC AUTH ROUTES ────────────────────────────────────────────────
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
@@ -93,24 +96,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/', [ReportController::class, 'adminIndex']);
         Route::put('/{report}', [ReportController::class, 'adminUpdate']);
     });
-});
 
-// routes/api.php
-use App\Http\Controllers\PaymentController;
-use App\Http\Controllers\MidtransController;
-
-Route::middleware('auth:sanctum')->group(function () {
-    Route::post('/checkout', [PaymentController::class, 'checkout']);
+    // ── Payment & Recommendations ─────────────────────────────────
+    Route::post('/checkout/{rental}', [\App\Http\Controllers\PaymentController::class, 'checkout']);
+    Route::get('/recommendations', [\App\Http\Controllers\Api\RecommendationController::class, 'index'])->name('api.recommendations.index');
 });
 
 // Webhook HARUS exclude dari CSRF & auth!
-Route::post('/midtrans/webhook', [MidtransController::class, 'webhook']);
-
-use App\Http\Controllers\Api\RecommendationController;
-
-Route::middleware('auth:sanctum')->group(function () {
-    // ... route API yang sudah ada ...
-
-    Route::get('/recommendations', [RecommendationController::class, 'index'])
-        ->name('api.recommendations.index');
-});
+Route::post('/midtrans/webhook', [\App\Http\Controllers\MidtransController::class, 'webhook']);

@@ -170,7 +170,7 @@ class RentalController extends Controller
                 if ($rental->status !== 'pending') {
                     return $this->error('Can only accept pending rentals', null, 400);
                 }
-                $rental->status = 'dp_paid';
+                $rental->status = 'pending_payment';
             } elseif ($action === 'decline') {
                 if ($rental->status !== 'pending') {
                     return $this->error('Can only decline pending rentals', null, 400);

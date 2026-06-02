@@ -338,16 +338,19 @@
           </div>
           <div class="prof-form-group">
             <label class="prof-label">File Dokumen</label>
-            <label for="verif-file" style="display:block; padding:24px; border:1.5px dashed rgba(86,124,141,.3); border-radius:13px; background:#f7f7f5; text-align:center; cursor:pointer;">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(86,124,141,.5)" stroke-width="1.5" stroke-linecap="round" style="margin-bottom:8px; display:block; margin-inline:auto;">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>
-              </svg>
-              <span style="font-family:var(--font-body); font-size:13px; font-weight:500; color:var(--ipb-navy);">Pilih file dokumen</span>
-              <span id="verif-file-name" style="display:block; font-family:var(--font-body); font-size:11px; color:#7a8fa0; margin-top:4px;">JPG/PNG, maks. 5MB</span>
+            <label for="verif-file" id="verif-preview-container" style="display:block; padding:24px; border:1.5px dashed rgba(86,124,141,.3); border-radius:13px; background:#f7f7f5; text-align:center; cursor:pointer; position:relative; overflow:hidden; min-height:160px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+              <div id="verif-placeholder">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(86,124,141,.5)" stroke-width="1.5" stroke-linecap="round" style="margin-bottom:8px; display:block; margin-inline:auto;">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>
+                </svg>
+                <span style="font-family:var(--font-body); font-size:13px; font-weight:500; color:var(--ipb-navy);">Pilih file dokumen</span>
+                <span id="verif-file-name" style="display:block; font-family:var(--font-body); font-size:11px; color:#7a8fa0; margin-top:4px;">Gunakan PNG/JPG agar preview muncul (Maks. 5MB)</span>
+              </div>
+              <img id="verif-preview-img" style="display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#000;">
             </label>
             <input type="file" id="verif-file" name="file" accept=".jpg,.jpeg,.png" class="d-none" required
-              onchange="document.getElementById('verif-file-name').textContent = this.files[0]?.name ?? 'JPG/PNG, maks. 5MB'">
+              onchange="handleVerifPreview(this)">
             @error('file')<span class="prof-hint prof-hint--error">{{ $message }}</span>@enderror
           </div>
           <div>
@@ -488,5 +491,25 @@ function confirmDelete() {
 document.getElementById('deleteModal').addEventListener('click', function(e) {
   if (e.target === this) this.style.display = 'none';
 });
+
+// Live Preview for Verification Upload
+function handleVerifPreview(input) {
+  const file = input.files[0];
+  const placeholder = document.getElementById('verif-placeholder');
+  const previewImg = document.getElementById('verif-preview-img');
+  
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      previewImg.src = e.target.result;
+      previewImg.style.display = 'block';
+      placeholder.style.display = 'none';
+    }
+    reader.readAsDataURL(file);
+  } else {
+    previewImg.style.display = 'none';
+    placeholder.style.display = 'block';
+  }
+}
 </script>
 @endpush

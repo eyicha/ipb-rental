@@ -68,17 +68,22 @@ class AuthController extends Controller
                 'password' => 'required',
             ]);
 
-            if (!Auth::attempt($validated)) {
-                return $this->error('Invalid credentials', null, 401);
+            $user = User::where('email', $validated['email'])->first();
+
+            if (!$user || !Hash::check($validated['password'], $user->password)) {
+                return response()->json([
+                    'message' => 'Invalid credentials'
+                ], 401);
             }
 
-            $user = Auth::user();
             $token = $user->createToken('auth-token')->plainTextToken;
 
-            return $this->success([
-                'user' => $user,
-                'token' => $token,
-            ], 'Login successful', 200);
+            return response()->json([
+                'data' => [
+                    'token' => $token,
+                    'user'  => $user
+                ]
+            ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return $this->error('Validation failed', $e->errors(), 422);
         }

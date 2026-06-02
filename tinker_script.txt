@@ -1,0 +1,6 @@
+$user = App\Models\User::where('email', 'siti@apps.ipb.ac.id')->first();
+auth()->setUser($user);
+$controller = new App\Http\Controllers\Api\ChatController();
+$request = new Illuminate\Http\Request();
+$response = $controller->index($request);
+echo $response->getContent();

@@ -7,6 +7,7 @@ use MongoDB\Laravel\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable
 {
@@ -23,6 +24,29 @@ class User extends Authenticatable
     'password'          => 'hashed',
     'is_blocked'        => 'boolean', // ✅ Tambahkan ini
 ];
+
+    public function createToken(string $name, array $abilities = ['*'])
+    {
+        $plainTextToken = Str::random(40);
+
+        $token = \App\Models\PersonalAccessToken::create([
+            'tokenable_type' => get_class($this),
+            'tokenable_id'   => $this->getKey(),
+            'name'           => $name,
+            'token'          => hash('sha256', $plainTextToken),
+            'abilities'      => $abilities,
+            'expires_at'     => null,
+        ]);
+
+        return new class($token, $token->getKey() . '|' . $plainTextToken) {
+            public string $plainTextToken;
+            public $accessToken;
+            public function __construct($accessToken, string $plainTextToken) {
+                $this->accessToken = $accessToken;
+                $this->plainTextToken = $plainTextToken;
+            }
+        };
+    }
 
     public function isAdmin(): bool
     {

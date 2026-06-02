@@ -19,7 +19,13 @@ class ItemController extends Controller
     public function index(Request $request)
     {
         try {
-            $query = Item::where('status', 'aktif')->with('owner');
+            if (auth()->check() && $request->is('api/my-items')) {
+                // filter by user_id for my-items route
+                $query = Item::where('user_id', auth()->id())->with('owner');
+            } else {
+                // return all active items for public route
+                $query = Item::where('status', 'aktif')->with('owner');
+            }
 
             // Search filter
             if ($request->filled('q')) {

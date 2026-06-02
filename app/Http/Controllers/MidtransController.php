@@ -40,6 +40,15 @@ class MidtransController extends Controller
             'midtrans_response'  => $notif->getResponse(),
         ]);
 
+        // Update rental status based on payment
+        if ($finalStatus === 'settlement') {
+            $rental = \App\Models\Rental::find($transaction->rental_id);
+            if ($rental) {
+                $rental->status = 'dp_paid';
+                $rental->save();
+            }
+        }
+
         return response()->json(['message' => 'OK']);
     }
 }

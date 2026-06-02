@@ -101,6 +101,15 @@ class MyItemController extends Controller
 
     $fotos = $myItem->foto ?? [];
     if ($request->hasFile('foto')) {
+        // Hapus foto lama dari storage
+        if (is_array($fotos)) {
+            foreach ($fotos as $oldFoto) {
+                if (!str_starts_with($oldFoto, 'images/')) {
+                    Storage::disk('public')->delete($oldFoto);
+                }
+            }
+        }
+        $fotos = []; // Reset array foto
         foreach ($request->file('foto') as $file) {
             $fotos[] = $file->store('items', 'public');
         }

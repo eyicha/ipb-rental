@@ -31,7 +31,7 @@ class VerificationSeeder extends Seeder
         Verification::create([
             'user_id' => $siti->id,
             'tipe'    => 'ktm',
-            'file'    => 'verifications/sample_ktm_siti.jpg',
+            'file'    => 'verifications/sample_ktm_siti.png',
             'status'  => 'pending',
         ]);
 
