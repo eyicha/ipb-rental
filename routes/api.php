@@ -55,6 +55,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/', [ProfileController::class, 'me']);
         Route::put('/', [ProfileController::class, 'update']);
         Route::post('/change-password', [ProfileController::class, 'changePassword']);
+        Route::post('/upload-verification', [ProfileController::class, 'uploadVerification']);
     });
 
     // ── My Items Routes (User's own items) ─────────────────────────

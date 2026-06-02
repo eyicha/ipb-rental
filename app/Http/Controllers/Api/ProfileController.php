@@ -78,7 +78,30 @@ class ProfileController extends Controller
             return $this->error('Failed to update profile', $e->getMessage(), 500);
         }
     }
+    /**
+     * Upload verification document
+     */
+    public function uploadVerification(Request $request)
+    {
+        $request->validate([
+            'jenis_dokumen' => 'required|in:ktm,ktp',
+            'dokumen' => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
+        ]);
 
+        $path = $request->file('dokumen')
+            ->store('verifications', 'public');
+
+        Auth::user()->verifications()->create([
+            'tipe'   => $request->jenis_dokumen,
+            'file'   => $path,
+            'status' => 'pending',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Dokumen berhasil diupload, menunggu verifikasi admin'
+        ]);
+    }
     /**
      * Change password
      */

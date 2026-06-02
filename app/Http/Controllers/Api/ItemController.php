@@ -117,13 +117,17 @@ class ItemController extends Controller
                 'harga_per_hari' => 'required|numeric|min:1000',
                 'deposit' => 'required|numeric|min:0',
                 'stok' => 'required|integer|min:1',
-                'foto' => 'nullable|array',
-                'foto.*' => 'file|mimes:jpeg,png,jpg,gif|max:2048',
+                'foto' => 'nullable',
+                'foto.*' => 'file|mimes:jpeg,png,jpg,gif|max:5120',
             ]);
 
             $fotoArray = [];
             if ($request->hasFile('foto')) {
-                foreach ($request->file('foto') as $foto) {
+                $fotos = $request->file('foto');
+                if (!is_array($fotos)) {
+                    $fotos = [$fotos];
+                }
+                foreach ($fotos as $foto) {
                     $path = $foto->store('items', 'public');
                     $fotoArray[] = $path;
                 }
@@ -169,22 +173,28 @@ class ItemController extends Controller
                 'harga_per_hari' => 'sometimes|numeric|min:1000',
                 'deposit' => 'sometimes|numeric|min:0',
                 'stok' => 'sometimes|integer|min:1',
-                'foto' => 'nullable|array',
-                'foto.*' => 'file|mimes:jpeg,png,jpg,gif|max:2048',
+                'foto' => 'nullable',
+                'foto.*' => 'file|mimes:jpeg,png,jpg,gif|max:5120',
             ]);
 
             // Handle foto update
             if ($request->hasFile('foto')) {
                 // Delete old photos
-                if ($item->foto) {
-                    foreach ($item->foto as $foto) {
-                        Storage::disk('public')->delete($foto);
+                if (is_array($item->foto)) {
+                    foreach ($item->foto as $oldFoto) {
+                        Storage::disk('public')->delete($oldFoto);
                     }
+                } elseif (is_string($item->foto)) {
+                    Storage::disk('public')->delete($item->foto);
                 }
 
                 // Upload new photos
                 $fotoArray = [];
-                foreach ($request->file('foto') as $foto) {
+                $fotos = $request->file('foto');
+                if (!is_array($fotos)) {
+                    $fotos = [$fotos];
+                }
+                foreach ($fotos as $foto) {
                     $path = $foto->store('items', 'public');
                     $fotoArray[] = $path;
                 }
